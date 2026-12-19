@@ -1,0 +1,33 @@
+# Development override: mounts source code and enables hot reload
+services:
+  api:
+    build:
+      context: ./backend
+      target: build
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/drizzle:/app/drizzle
+      - uploads_data:/app/uploads
+    command: ["sh", "-c", "npx tsx src/db/migrate.ts && npm run dev"]
+
+  worker:
+    build:
+      context: ./backend
+      target: build
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/drizzle:/app/drizzle
+      - uploads_data:/app/uploads
+    command: ["npm", "run", "dev:worker"]
+
+  webhook-sink:
+    build:
+      context: ./backend
+      target: build
+    volumes:
+      - ./backend/src:/app/src
+    command: ["npx", "tsx", "watch", "src/webhook-sink.ts"]

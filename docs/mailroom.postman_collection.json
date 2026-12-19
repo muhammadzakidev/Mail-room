@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "Mailroom API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "" },
+    { "key": "emailId", "value": "" },
+    { "key": "templateId", "value": "" },
+    { "key": "audienceId", "value": "" },
+    { "key": "importId", "value": "" },
+    { "key": "broadcastId", "value": "" },
+    { "key": "webhookId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Create Account",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Demo Account\",\"dailyQuota\":100}" },
+        "url": "{{baseUrl}}/v1/accounts"
+      }
+    },
+    {
+      "name": "Get Current Account (/v1/me)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/me"
+      }
+    },
+    {
+      "name": "List API Keys",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/api-keys"
+      }
+    },
+    {
+      "name": "Send Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "req-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"from\":\"hello@mailroom.test\",\"to\":\"user@example.com\",\"subject\":\"Hello\",\"html\":\"<h1>Hi!</h1>\"}"
+        },
+        "url": "{{baseUrl}}/v1/emails"
+      }
+    },
+    {
+      "name": "Send Batch Emails",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[{\"from\":\"hello@mailroom.test\",\"to\":\"a@example.com\",\"subject\":\"Hi A\",\"text\":\"A\"},{\"from\":\"hello@mailroom.test\",\"to\":\"b@example.com\",\"subject\":\"Hi B\",\"text\":\"B\"}]"
+        },
+        "url": "{{baseUrl}}/v1/emails/batch"
+      }
+    },
+    {
+      "name": "Get Email + Events",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/emails/{{emailId}}"
+      }
+    },
+    {
+      "name": "Cancel Scheduled Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/v1/emails/{{emailId}}/cancel"
+      }
+    },
+    {
+      "name": "Create Template",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Welcome\",\"subject\":\"Welcome {{first_name}}\",\"html\":\"<h1>Hi {{first_name}}</h1>\"}"
+        },
+        "url": "{{baseUrl}}/v1/templates"
+      }
+    },
+    {
+      "name": "Create Audience",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Newsletter\"}" },
+        "url": "{{baseUrl}}/v1/audiences"
+      }
+    },
+    {
+      "name": "Add Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"user@example.com\",\"firstName\":\"Zaki\",\"status\":\"subscribed\"}"
+        },
+        "url": "{{baseUrl}}/v1/audiences/{{audienceId}}/contacts"
+      }
+    },
+    {
+      "name": "Upload CSV Import",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "file", "type": "file", "src": "" }]
+        },
+        "url": "{{baseUrl}}/v1/audiences/{{audienceId}}/imports"
+      }
+    },
+    {
+      "name": "Get Import Progress",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/imports/{{importId}}"
+      }
+    },
+    {
+      "name": "Create Broadcast",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"audienceId\":\"{{audienceId}}\",\"templateId\":\"{{templateId}}\",\"from\":\"news@mailroom.test\"}"
+        },
+        "url": "{{baseUrl}}/v1/broadcasts"
+      }
+    },
+    {
+      "name": "Send Broadcast",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/v1/broadcasts/{{broadcastId}}/send"
+      }
+    },
+    {
+      "name": "Get Broadcast Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/broadcasts/{{broadcastId}}"
+      }
+    },
+    {
+      "name": "Create Webhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\":\"http://webhook-sink:4000/webhook\",\"eventTypes\":[\"email.sent\",\"email.bounced\",\"email.opened\",\"email.clicked\"]}"
+        },
+        "url": "{{baseUrl}}/v1/webhooks"
+      }
+    },
+    {
+      "name": "List Webhook Deliveries",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/webhooks/{{webhookId}}/deliveries"
+      }
+    }
+  ]
+}
