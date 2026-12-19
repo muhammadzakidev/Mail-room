@@ -35,11 +35,7 @@ docker compose up --build
 docker compose exec api npm run db:seed
 ```
 
-### Run Integration Tests
-```bash
-cd backend
-DATABASE_URL=postgresql://mailroom:mailroom@localhost:5432/mailroom REDIS_URL=redis://localhost:6379 npm test
-```
+
 
 ## API Examples (curl)
 
